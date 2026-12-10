@@ -1,6 +1,6 @@
 # LG-TV-Installer
 
-Instalador para Windows y televisores LG webOS de propiedad del usuario. PC y TV en la misma red. No requiere Developer Mode.
+Instalador para Windows y televisores LG webOS desbloqueo y apps de streaming. PC y TV en la misma red. No requiere Developer Mode.
 
 ## Ejecucion
 
