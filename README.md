@@ -101,7 +101,28 @@ ManifestBro utiliza el puerto TCP 50000 del equipo que ejecuta la fase 1. Si hay
 sudo ufw allow from 192.168.1.50 to any port 50000 proto tcp
 ```
 
-## Android (teléfono o tablet)
+## Android — APK independiente
+
+La aplicación Android incorpora el motor Python original, cliente SSH y selección gráfica de las dos fases. No requiere Termux ni root en el teléfono. Compatible con Android 7.0+ (ARM de 32/64 bits y x86_64).
+
+La APK de prueba se compila en [GitHub Actions](https://github.com/sconejera/LG-TV-Installer/actions/workflows/android-apk.yml). Cuando una compilación termine correctamente, abre su ejecución y descarga el artefacto **LG-TV-Installer-APK**, descomprime el ZIP e instala `LG-TV-Installer.apk`.
+
+1. Conecta Android y el LG a la misma Wi-Fi.
+2. Abre LG TV Installer. Introduce la IP del TV o deja el campo vacío para detección automática.
+3. Pulsa fase 1 para Root + Homebrew, o fase 2 si el televisor ya tiene Homebrew y SSH.
+4. Sigue los mensajes y los pasos con el control remoto que aparecen en pantalla.
+
+Para compilar localmente con Java 17, Gradle 8.9, Python 3.11 y Android SDK 35:
+
+```bash
+gradle -p android :app:assembleDebug
+```
+
+Salida: `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+Estado: el proyecto APK está pendiente de compilación y prueba en un dispositivo real. La APK se firma con la clave debug de Android durante el build.
+
+## Android (alternativa Termux)
 
 No necesitas root en Android. Instala **Termux** desde [F-Droid](https://f-droid.org/packages/com.termux/). Conecta el dispositivo al mismo Wi-Fi que el TV, abre Termux y ejecuta:
 
