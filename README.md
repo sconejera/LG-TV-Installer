@@ -105,7 +105,7 @@ sudo ufw allow from 192.168.1.50 to any port 50000 proto tcp
 
 La aplicación Android incorpora el motor Python original, cliente SSH y selección gráfica de las dos fases. No requiere Termux ni root en el teléfono. Compatible con Android 7.0+ (ARM de 32/64 bits y x86_64).
 
-La APK de prueba se compila en [GitHub Actions](https://github.com/sconejera/LG-TV-Installer/actions/workflows/android-apk.yml). Cuando una compilación termine correctamente, abre su ejecución y descarga el artefacto **LG-TV-Installer-APK**, descomprime el ZIP e instala `LG-TV-Installer.apk`.
+La APK se publica automáticamente en [Releases](https://github.com/sconejera/LG-TV-Installer/releases) cuando la compilación y la verificación de firma terminan correctamente. Descarga `LG-TV-Installer.apk` desde **Assets** del release. También se conserva el artefacto **LG-TV-Installer-APK** en [GitHub Actions](https://github.com/sconejera/LG-TV-Installer/actions/workflows/android-apk.yml). Cada versión se publica una sola vez.
 
 1. Conecta Android y el LG a la misma Wi-Fi.
 2. Abre LG TV Installer. Introduce la IP del TV o deja el campo vacío para detección automática.
@@ -120,7 +120,7 @@ gradle -p android :app:assembleDebug
 
 Salida: `android/app/build/outputs/apk/debug/app-debug.apk`.
 
-Estado: el proyecto APK está pendiente de compilación y prueba en un dispositivo real. La APK se firma con la clave debug de Android durante el build.
+La APK se firma con la clave debug de Android durante el build. Pendiente de pruebas en un dispositivo real.
 
 ## Android (alternativa Termux)
 
