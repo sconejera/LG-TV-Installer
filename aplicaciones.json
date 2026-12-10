@@ -1,0 +1,24 @@
+{
+  "apps": [
+    {
+      "nombre": "Luma",
+      "repo": "ecklf/lg-luma",
+      "id": "com.ecklf.luma"
+    },
+    {
+      "nombre": "Home Chooser",
+      "repo": "webosbrew/home-chooser",
+      "id": "org.webosbrew.homechooser"
+    },
+    {
+      "nombre": "YouTube Cobalt AdFree",
+      "repo": "RF1705/youtube-webos-cobalt-adfree",
+      "id": "youtube.leanback.v4"
+    },
+    {
+      "nombre": "Xuper",
+      "repo": "cristianco7/XUPER-HYDRA-PORT-WEBOS",
+      "id": "com.webosflux.xuptertv.fidelity"
+    }
+  ]
+}
