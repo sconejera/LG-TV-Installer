@@ -127,10 +127,20 @@ echo "INSTALADO $app"
 }
 
 function Instalar-OYG {
-    $flag = if ($OygExperimental) { '1' } else { '0' }
+    $flag = if ($OygExperimental) { '1' } else { 'auto' }
     $shell = @'
 set -eu
-export OYG_FORCE_UNSUPPORTED=__FORCE__
+force='__FORCE__'
+if [ "$force" = auto ]; then
+    rel=$(sed -n 's/.*"webos_release"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' /var/run/nyx/os_info.json 2>/dev/null | head -n 1)
+    [ -n "$rel" ] || rel=$(sed -n 's/.* release \([0-9][0-9.]*\).*/\1/p' /etc/starfish-release 2>/dev/null | head -n 1)
+    echo "webOS detectado: $rel"
+    case "${rel%%.*}" in
+        5|6|7|8|9) export OYG_FORCE_UNSUPPORTED=1; echo "Own Your Glass: modo experimental original automatico." ;;
+    esac
+else
+    export OYG_FORCE_UNSUPPORTED="$force"
+fi
 curl -fsSL https://raw.githubusercontent.com/JulioFerrero/own-your-glass/main/scripts/install-app.sh -o /tmp/oyg-install-app.sh
 sh /tmp/oyg-install-app.sh
 curl -fsSL https://github.com/JulioFerrero/own-your-glass/archive/refs/heads/main.tar.gz -o /tmp/oyg-toolkit.tar.gz
