@@ -1,6 +1,6 @@
 # LG-TV-Installer
 
-Instalador para televisores **LG webOS**, desde **Windows 10/11, Linux o Android (Termux)**. Dos fases independientes, sin Developer Mode. PC o teléfono y TV deben estar encendidos y conectados a la misma red local.
+Instalador para Windows, Linux y Android para televisores LG webOS root y apps streaming. Dos fases independientes, sin Developer Mode. PC o teléfono y TV deben estar encendidos y conectados a la misma red local.
 
 ## Qué instala
 
