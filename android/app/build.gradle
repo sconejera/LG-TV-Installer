@@ -10,8 +10,8 @@ android {
         applicationId 'cl.lgtvinstaller'
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        versionCode 3
+        versionName '1.2'
         ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64' }
     }
     compileOptions {
@@ -23,7 +23,7 @@ android {
 // Empaqueta exactamente el motor y catalogo existentes, sin duplicar su codigo.
 def shared = layout.buildDirectory.dir('shared-python').get().asFile
 copy {
-    from rootProject.file('../instalador.py'), rootProject.file('../aplicaciones.json')
+    from rootProject.file('../instalador.py'), rootProject.file('../aplicaciones.json'), rootProject.file('../idiomas.json')
     into shared
 }
 chaquopy {

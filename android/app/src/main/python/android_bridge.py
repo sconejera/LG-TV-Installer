@@ -91,10 +91,14 @@ def slopbro(ip):
     run_upstream(archivo, [ip])
 
 
-def run(ui, phase, address):
+def run(ui, phase, address, lang="es"):
     stream = Log(ui)
     old_input = builtins.input
-    old_ssh, old_manifest, old_slop = motor.ssh, motor.manifestbro, motor.slopbro
+    old_ssh = motor.ssh
+    old_limpiar_ssh = motor._limpiar_ssh
+    old_manifest = motor.manifestbro
+    old_slop = motor.slopbro
+    old_lang = getattr(motor, "LANG", "es")
 
     def input_ui(message=""):
         answer = ui.prompt(message, False)
@@ -108,13 +112,17 @@ def run(ui, phase, address):
             print(response["stderr"], end="")
         if not capturar and response["stdout"]:
             print(response["stdout"], end="")
-        return SimpleNamespace(returncode=response["returncode"], stdout=response["stdout"])
+        return SimpleNamespace(returncode=response["returncode"], stdout=response["stdout"], stderr=response["stderr"])
 
     with contextlib.redirect_stdout(stream), contextlib.redirect_stderr(stream):
         try:
             builtins.input = input_ui
             motor.ssh = ssh_ui
-            motor.manifestbro, motor.slopbro = manifestbro, slopbro
+            # JSch cierra sus sesiones en Java: no existe OpenSSH en la APK.
+            motor._limpiar_ssh = lambda ip: None
+            motor.manifestbro = manifestbro
+            motor.slopbro = slopbro
+            motor.LANG = lang
             motor.CACHE = Path(os.environ["HOME"]) / "LG-TV-Installer"
             motor.CACHE.mkdir(parents=True, exist_ok=True)
             ip = str(ipaddress.IPv4Address(address.strip() or motor.seleccionar_tv()))
@@ -131,4 +139,8 @@ def run(ui, phase, address):
             print("\nERROR:", e)
         finally:
             builtins.input = old_input
-            motor.ssh, motor.manifestbro, motor.slopbro = old_ssh, old_manifest, old_slop
+            motor.ssh = old_ssh
+            motor._limpiar_ssh = old_limpiar_ssh
+            motor.manifestbro = old_manifest
+            motor.slopbro = old_slop
+            motor.LANG = old_lang

@@ -6,6 +6,7 @@ on:
       - 'android/**'
       - 'instalador.py'
       - 'aplicaciones.json'
+      - 'idiomas.json'
       - '.github/workflows/android-apk.yml'
   workflow_dispatch:
 
@@ -53,7 +54,13 @@ jobs:
           test -n "$VERSION"
           TAG="v$VERSION"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "El release $TAG ya existe; se conserva su APK."
+            PUBLISHED_SHA=$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)
+            if [ "$PUBLISHED_SHA" != "$GITHUB_SHA" ]; then
+              echo "::error::El release $TAG corresponde a otro commit. Incrementa versionName y versionCode."
+              exit 1
+            fi
+            gh release view "$TAG" --json assets --jq '[.assets[] | select(.name == "LG-TV-Installer.apk")] | length' | grep -qx 1
+            echo "El release $TAG ya corresponde a este commit y contiene su APK."
           else
             gh release create "$TAG" dist/LG-TV-Installer.apk --target "$GITHUB_SHA" --title "LG TV Installer $TAG" --notes "APK Android firmada con clave debug y verificada durante la compilación. No requiere Termux. Pendiente de pruebas en un dispositivo real." --latest
           fi

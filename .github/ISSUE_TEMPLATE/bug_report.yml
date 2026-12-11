@@ -1,0 +1,50 @@
+name: Bug Report / Reporte de error
+description: Report a bug with the installer / Reportar un error del instalador
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: input
+    id: tv_model
+    attributes:
+      label: TV Model / Modelo del TV
+      placeholder: "e.g. LG 50UP7500PSF"
+    validations:
+      required: true
+  - type: input
+    id: webos_version
+    attributes:
+      label: webOS Version
+      placeholder: "e.g. 6.6"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform / Plataforma
+      options:
+        - Windows
+        - Linux
+        - Android (APK)
+        - Android (Termux)
+    validations:
+      required: true
+  - type: dropdown
+    id: phase
+    attributes:
+      label: Phase / Fase
+      options:
+        - "1 - Root + Homebrew"
+        - "2 - Apps"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description / Descripción
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log output
+      render: shell

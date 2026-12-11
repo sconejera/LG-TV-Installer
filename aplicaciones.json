@@ -3,22 +3,60 @@
     {
       "nombre": "Luma",
       "repo": "ecklf/lg-luma",
-      "id": "com.ecklf.luma"
+      "id": "com.ecklf.luma",
+      "descripcion_es": "Interfaz visual alternativa con temas oscuros",
+      "descripcion_en": "Alternative visual interface with dark themes"
     },
     {
       "nombre": "Home Chooser",
       "repo": "webosbrew/home-chooser",
-      "id": "org.webosbrew.homechooser"
+      "id": "org.webosbrew.homechooser",
+      "descripcion_es": "Elige qué launcher se abre con el botón Home",
+      "descripcion_en": "Choose which launcher opens with the Home button"
     },
     {
       "nombre": "YouTube Cobalt AdFree",
       "repo": "RF1705/youtube-webos-cobalt-adfree",
-      "id": "youtube.leanback.v4"
+      "id": "youtube.leanback.v4",
+      "descripcion_es": "YouTube sin anuncios con motor Cobalt",
+      "descripcion_en": "Ad-free YouTube powered by Cobalt engine"
     },
     {
       "nombre": "Xuper",
       "repo": "cristianco7/XUPER-HYDRA-PORT-WEBOS",
-      "id": "com.webosflux.xuptertv.fidelity"
+      "id": "com.webosflux.xuptertv.fidelity",
+      "descripcion_es": "Reproductor multimedia con soporte amplio de formatos",
+      "descripcion_en": "Media player with wide format support"
+    },
+    {
+      "nombre": "StremCompat",
+      "repo": "StremCompat/webos",
+      "id": "io.github.alexesmm.legacytv",
+      "ipk_prefix": "StremCompat-",
+      "ipk_filter": "1080p",
+      "descripcion_es": "Stremio para webOS: películas y series por streaming",
+      "descripcion_en": "Stremio for webOS: movies and series via streaming"
+    },
+    {
+      "nombre": "Hearth",
+      "repo": "rudra-avatar/Hearth",
+      "id": "tld.my.customlauncher",
+      "descripcion_es": "Launcher personalizado para tu TV",
+      "descripcion_en": "Custom launcher for your TV"
+    },
+    {
+      "nombre": "Chromium",
+      "repo": "sarahahzub/WebOS-Chromium",
+      "id": "io.github.sarahahzub.chromium",
+      "descripcion_es": "Navegador web Chromium",
+      "descripcion_en": "Chromium web browser"
+    },
+    {
+      "nombre": "YTNative",
+      "repo": "danzig666/ytnative",
+      "id": "io.github.danzig666.ytnative",
+      "descripcion_es": "YouTube nativo de alto rendimiento",
+      "descripcion_en": "High-performance native YouTube"
     }
   ]
 }

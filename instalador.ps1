@@ -1,28 +1,61 @@
-param(
+﻿param(
     [ValidateSet('1','2')][string]$Fase,
     [string]$IP,
-    [switch]$OygExperimental
+    [switch]$OygExperimental,
+    [ValidateSet('es','en')][string]$Lang
 )
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $ProgressPreference = 'SilentlyContinue'
+
+# Cargar catálogo de aplicaciones y cadenas de idioma desde el directorio del script
 $catalogo = Get-Content (Join-Path $PSScriptRoot 'aplicaciones.json') -Raw | ConvertFrom-Json
-$cache = Join-Path $env:TEMP 'LG-TV-Installer'
+$idiomas  = Get-Content (Join-Path $PSScriptRoot 'idiomas.json')      -Raw | ConvertFrom-Json
+$cache    = Join-Path $env:TEMP 'LG-TV-Installer'
 New-Item -ItemType Directory -Path $cache -Force | Out-Null
 
+# Detectar idioma: parámetro > cultura del sistema > inglés por defecto
+if (-not $Lang) {
+    $cultura = (Get-Culture).TwoLetterISOLanguageName
+    $Lang = if ($cultura -eq 'es') { 'es' } else { 'en' }
+}
+
+function T([string]$Key, [hashtable]$Vars=@{}) {
+    # Devolver cadena localizada con sustitución de variables {clave}
+    $obj = $idiomas.$Key
+    if (-not $obj) { return $Key }
+    $texto = $obj.$Lang
+    if (-not $texto) { $texto = $obj.'en' }
+    if (-not $texto) { return $Key }
+    foreach ($k in $Vars.Keys) {
+        $texto = $texto.Replace("{$k}", $Vars[$k])
+    }
+    return $texto
+}
+
+# Banner y descargo de responsabilidad al inicio
+Write-Host (T 'banner')
+Write-Host ''
+Write-Host (T 'disclaimer') -ForegroundColor Yellow
+Write-Host ''
+
+# ── Funciones de red y SSH ──────────────────────────────────────────────────
+
 function Seleccionar-TV {
+    # Descubrimiento SSDP de televisores LG en la red local
+    Write-Host (T 'detectando_tv')
     $udp = New-Object Net.Sockets.UdpClient
     $encontrados = @{}
     try {
         $udp.Client.ReceiveTimeout = 700
         $st = 'urn:lge-com:service:webos-second-screen:1'
-        $msg = "M-SEARCH * HTTP/1.1`r`nHOST: 239.255.255.250:1900`r`nMAN: "+[char]34+"ssdp:discover"+[char]34+"`r`nMX: 2`r`nST: $st`r`n`r`n"
+        $msg = "M-SEARCH * HTTP/1.1`r`nHOST: 239.255.255.250:1900`r`nMAN: " + [char]34 + "ssdp:discover" + [char]34 + "`r`nMX: 2`r`nST: $st`r`n`r`n"
         $bytes = [Text.Encoding]::ASCII.GetBytes($msg)
-        $dest = New-Object Net.IPEndPoint ([Net.IPAddress]::Parse('239.255.255.250'),1900)
-        [void]$udp.Send($bytes,$bytes.Length,$dest)
+        $dest = New-Object Net.IPEndPoint ([Net.IPAddress]::Parse('239.255.255.250'), 1900)
+        [void]$udp.Send($bytes, $bytes.Length, $dest)
         $reloj = [Diagnostics.Stopwatch]::StartNew()
         while ($reloj.Elapsed.TotalSeconds -lt 4) {
-            $origen = New-Object Net.IPEndPoint ([Net.IPAddress]::Any,0)
+            $origen = New-Object Net.IPEndPoint ([Net.IPAddress]::Any, 0)
             try {
                 $data = $udp.Receive([ref]$origen)
                 $respuesta = [Text.Encoding]::ASCII.GetString($data)
@@ -32,33 +65,188 @@ function Seleccionar-TV {
     } finally { $udp.Close() }
     $lista = @($encontrados.Keys | Sort-Object)
     if ($lista.Count -gt 0) {
-        for ($i=0; $i -lt $lista.Count; $i++) { Write-Host "$($i+1). $($lista[$i])" }
-        $op = Read-Host 'Numero del televisor (Enter para IP manual)'
-        $n=0
-        if ([int]::TryParse($op,[ref]$n) -and $n -ge 1 -and $n -le $lista.Count) { return $lista[$n-1] }
+        for ($i = 0; $i -lt $lista.Count; $i++) { Write-Host "$($i+1). $($lista[$i])" }
+        $op = Read-Host (T 'tv_numero')
+        $n = 0
+        if ([int]::TryParse($op, [ref]$n) -and $n -ge 1 -and $n -le $lista.Count) { return $lista[$n - 1] }
+    } else {
+        Write-Host (T 'ssdp_fallo')
     }
-    return (Read-Host 'IP del televisor LG')
+    return (Read-Host (T 'tv_ip_manual'))
+}
+
+# OpenSSH de Windows no implementa ControlMaster: reutilizar la contraseña en memoria.
+$script:SSHPassword = 'alpine'
+$script:SSHExit = 255
+$script:SSHError = ''
+$script:AskPassPath = $null
+$script:AuthPattern = 'permission denied|authentication failed|auth fail|no supported authentication|auth cancel'
+$script:HostKeyPattern = 'host key verification failed|host key.*changed|hostkey has been changed|reject hostkey|remote host identification has changed'
+$script:BootCommand = 'cat /proc/sys/kernel/random/boot_id 2>/dev/null || :; cat /proc/uptime 2>/dev/null || :'
+$script:OtaCommand = 'touch /var/luna/preferences/webosbrew_block_updates && test -f /var/luna/preferences/webosbrew_block_updates'
+$script:OtaVerify = @'
+set -e
+test -f /var/luna/preferences/webosbrew_block_updates
+# Verificar la redireccion efectiva que Homebrew Channel aplica al arrancar.
+for host in snu.lge.com su-dev.lge.com su.lge.com su-ssl.lge.com; do
+    awk -v h="$host" '$1=="127.0.0.1" || $1=="::1" {for(i=2;i<=NF && $i !~ /^#/;i++) if($i==h) found=1} END{exit !found}' /etc/hosts
+done
+'@
+
+function Get-AskPass {
+    if (-not $script:AskPassPath) {
+        # Usar el compilador .NET incluido en Windows PowerShell; archivo temporal, no una dependencia.
+        $path = Join-Path $cache ('ssh-askpass-' + [guid]::NewGuid().ToString('N') + '.exe')
+        $script:AskPassPath = $path
+        $source = @'
+using System;
+public static class LgtvAskPass {
+    public static int Main(string[] args) {
+        if (args.Length == 0 || args[0].IndexOf("password", StringComparison.OrdinalIgnoreCase) < 0) return 1;
+        string value = Environment.GetEnvironmentVariable("LGTV_SSH_PASSWORD");
+        if (value == null) return 1;
+        Console.WriteLine(value);
+        return 0;
+    }
+}
+'@
+        Add-Type -TypeDefinition $source -Language CSharp -OutputAssembly $path -OutputType ConsoleApplication -ErrorAction Stop | Out-Null
+    }
+    return $script:AskPassPath
+}
+
+function Invoke-SSHNative([string]$Comando, [switch]$ConPassword) {
+    $argsSsh = @('-o', 'ConnectTimeout=5', '-o', 'StrictHostKeyChecking=accept-new')
+    if ($ConPassword) {
+        $argsSsh += @('-o', 'BatchMode=no', '-o', 'NumberOfPasswordPrompts=1', '-o', 'PreferredAuthentications=password,keyboard-interactive')
+        $helper = Get-AskPass
+    } else { $argsSsh += @('-o', 'BatchMode=yes') }
+    $names = @('SSH_ASKPASS','SSH_ASKPASS_REQUIRE','DISPLAY','LGTV_SSH_PASSWORD')
+    $old = @{}
+    foreach ($name in $names) { $old[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }
+    $errFile = [IO.Path]::GetTempFileName()
+    try {
+        if ($ConPassword) {
+            $env:SSH_ASKPASS = $helper
+            $env:SSH_ASKPASS_REQUIRE = 'force'
+            $env:DISPLAY = ':0'
+            $env:LGTV_SSH_PASSWORD = $script:SSHPassword
+        }
+        # Los mensajes de stderr de un ejecutable no deben convertirse en excepciones PowerShell.
+        $ErrorActionPreference = 'Continue'
+        $stdout = @(& ssh.exe @argsSsh "root@$IP" $Comando 2> $errFile)
+        $code = $LASTEXITCODE
+        $stderr = Get-Content -LiteralPath $errFile -Raw -ErrorAction SilentlyContinue
+        return [pscustomobject]@{ Code = $code; Out = $stdout; Err = [string]$stderr }
+    } finally {
+        Remove-Item -LiteralPath $errFile -Force -ErrorAction SilentlyContinue
+        foreach ($name in $names) { [Environment]::SetEnvironmentVariable($name, $old[$name], 'Process') }
+    }
 }
 
 function SSH([string]$Comando, [switch]$Silencioso) {
-    $argsSsh = @('-o','ConnectTimeout=5','-o','NumberOfPasswordPrompts=1')
-    if ($Silencioso) { $argsSsh += @('-o','BatchMode=yes') }
-    & ssh.exe @argsSsh "root@$IP" $Comando
+    $r = Invoke-SSHNative $Comando
+    if ($r.Code -eq 255 -and $r.Err -match $script:AuthPattern) {
+        $r = Invoke-SSHNative $Comando -ConPassword
+        if ($r.Code -eq 255 -and $r.Err -match $script:AuthPattern -and -not $Silencioso) {
+            $secret = Read-Host (T 'ssh_password_prompt' @{ip=$IP}) -AsSecureString
+            $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secret)
+            try { $script:SSHPassword = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+            finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr); $secret.Dispose() }
+            $r = Invoke-SSHNative $Comando -ConPassword
+        }
+    }
+    $script:SSHExit = $r.Code
+    $script:SSHError = $r.Err
+    if (-not $Silencioso -and $r.Err) { Write-Host $r.Err }
+    $r.Out
 }
+
+function Comprobar-Conexion {
+    if ($script:SSHExit -eq 255) {
+        if ($script:SSHError -match $script:HostKeyPattern) { throw [System.UnauthorizedAccessException]::new((T 'ssh_hostkey_fallo')) }
+        if ($script:SSHError -match $script:AuthPattern) { throw [System.UnauthorizedAccessException]::new((T 'ssh_auth_fallo')) }
+    }
+}
+
 function Ejecutar-TV([string]$Comando) {
-    # Envio ASCII/base64 para evitar que Windows altere las comillas o los LF.
-    $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($Comando.Replace([string][char]13,'')))
+    $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($Comando.Replace([string][char]13, '')))
     SSH "printf %s $b64 | base64 -d | sh"
-    if ($LASTEXITCODE -ne 0) { throw "Operacion remota fallida (SSH: $LASTEXITCODE)." }
+    Comprobar-Conexion
+    if ($script:SSHExit -ne 0) { throw (T 'operacion_remota_fallida' @{code = "$script:SSHExit"}) }
 }
+
 function Tiene-Root([switch]$Silencioso) {
-    $salida = @(SSH 'id -u; test -f /media/developer/apps/usr/palm/applications/org.webosbrew.hbchannel/appinfo.json && echo HBC_OK' -Silencioso:$Silencioso)
-    return ($LASTEXITCODE -eq 0 -and $salida -contains '0' -and $salida -contains 'HBC_OK')
+    $cmd = 'id -u; test -f /media/developer/apps/usr/palm/applications/org.webosbrew.hbchannel/appinfo.json && echo HBC_OK'
+    $salida = @(SSH $cmd -Silencioso:$Silencioso)
+    if ($Silencioso -and $script:SSHExit -eq 255 -and $script:SSHError -match $script:AuthPattern) {
+        $salida = @(SSH $cmd)
+    }
+    Comprobar-Conexion
+    return ($script:SSHExit -eq 0 -and $salida -contains '0' -and $salida -contains 'HBC_OK')
 }
-function Descargar([string]$Url,[string]$Destino) {
+
+function Descargar([string]$Url, [string]$Destino) {
     Invoke-WebRequest -UseBasicParsing -Uri $Url -OutFile $Destino
 }
+
+function Esperar-SSH([int]$Timeout = 180, [int]$Intervalo = 10) {
+    Write-Host (T 'esperando_ssh')
+    $reloj = [Diagnostics.Stopwatch]::StartNew()
+    while ($reloj.Elapsed.TotalSeconds -lt $Timeout) {
+        if (Tiene-Root -Silencioso) {
+            Write-Host (T 'ssh_conectado')
+            return $true
+        }
+        Start-Sleep -Seconds $Intervalo
+    }
+    Write-Host (T 'ssh_timeout')
+    return $false
+}
+
+function Estado-Arranque {
+    $salida = @(SSH $script:BootCommand -Silencioso)
+    if ($script:SSHExit -eq 255 -and $script:SSHError -match $script:AuthPattern) {
+        $salida = @(SSH $script:BootCommand)
+    }
+    Comprobar-Conexion
+    if ($script:SSHExit -ne 0) { return $null }
+    $boot = $null
+    $uptime = $null
+    foreach ($linea in $salida) {
+        $linea = $linea.Trim()
+        if ($linea -match '^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$') { $boot = $linea.ToLowerInvariant() }
+        elseif ($linea -match '^([0-9]+(\.[0-9]+)?)\s+[0-9]+(\.[0-9]+)?$') {
+            $valor = 0.0
+            if ([double]::TryParse($Matches[1], [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$valor) -and -not [double]::IsInfinity($valor) -and -not [double]::IsNaN($valor)) { $uptime = $valor }
+        }
+    }
+    if (-not $boot -and $null -eq $uptime) { return $null }
+    return [pscustomobject]@{ Boot = $boot; Uptime = $uptime }
+}
+
+function Arranque-Distinto($Antes, $Despues) {
+    if ($null -eq $Antes -or $null -eq $Despues) { return $false }
+    if ($Antes.Boot -and $Despues.Boot) { return ($Antes.Boot -ne $Despues.Boot) }
+    return ($null -ne $Antes.Uptime -and $null -ne $Despues.Uptime -and $Despues.Uptime -lt $Antes.Uptime)
+}
+
+function Esperar-Reinicio($Antes, [int]$Timeout = 300, [int]$Intervalo = 5) {
+    if ($null -eq $Antes) { throw (T 'reinicio_no_verificado') }
+    Write-Host (T 'esperando_reinicio')
+    $reloj = [Diagnostics.Stopwatch]::StartNew()
+    while ($reloj.Elapsed.TotalSeconds -lt $Timeout) {
+        $despues = Estado-Arranque
+        if ((Arranque-Distinto $Antes $despues) -and (Tiene-Root -Silencioso)) { return }
+        Start-Sleep -Seconds $Intervalo
+    }
+    throw (T 'reinicio_no_verificado')
+}
+
+# ── Métodos de root ─────────────────────────────────────────────────────────
+
 function ManifestBro {
+    Write-Host (T 'ejecutando_manifestbro')
     $zip = Join-Path $cache 'manifestbro.zip'
     Descargar 'https://github.com/slatinsky/manifestbro/archive/refs/heads/main.zip' $zip
     Expand-Archive -Path $zip -DestinationPath $cache -Force
@@ -68,14 +256,17 @@ function ManifestBro {
     try { & .\launcher-windows.bat --tv-ip $IP --method manifestbro }
     finally { Pop-Location }
 }
+
 function SlopBro {
+    Write-Host (T 'ejecutando_slopbro')
     $pyFile = Join-Path $cache 'slopbro_packed.py'
     Descargar 'https://github.com/throwaway96/slopbro/releases/download/v0.1.0/slopbro_packed.py' $pyFile
+    # Buscar Python: primero el portable de ManifestBro, luego el del sistema
     $portable = Join-Path $cache 'manifestbro-main\python\python.exe'
     $python = $null
     if (Test-Path $portable) { $python = $portable }
     else {
-        foreach ($candidate in @('python.exe','py.exe')) {
+        foreach ($candidate in @('python.exe', 'py.exe')) {
             if (Get-Command $candidate -ErrorAction SilentlyContinue) {
                 & $candidate -c 'import sys; sys.exit(sys.version_info < (3,8))'
                 if ($LASTEXITCODE -eq 0) { $python = $candidate; break }
@@ -87,19 +278,30 @@ function SlopBro {
     try { & $python $pyFile $IP }
     finally { Pop-Location }
 }
-function Verificar-Root {
-    Write-Host 'En Homebrew Channel, abre Settings, activa SSH y Block system updates; reinicia desde Homebrew.'
-    [void](Read-Host 'Presiona Enter cuando el televisor haya reiniciado')
-    return (Tiene-Root)
-}
+
+# ── Instalación de aplicaciones ─────────────────────────────────────────────
 
 function Instalar-IPK($app) {
     $release = Invoke-RestMethod -Uri ("https://api.github.com/repos/{0}/releases/latest" -f $app.repo)
-    $assets = @($release.assets | Where-Object { $_.name -like "$($app.id)_*.ipk" })
-    if ($assets.Count -ne 1) { throw "No se encontro un unico IPK de $($app.nombre)." }
+    if ($app.ipk_prefix) {
+        # Filtrar assets por prefijo definido en la app + extensión .ipk
+        $assets = @($release.assets | Where-Object { $_.name -like "$($app.ipk_prefix)*.ipk" })
+        if ($app.ipk_filter -and $assets.Count -gt 1) {
+            # Seleccionar el asset que contiene el filtro (ej. "1080p")
+            $filtered = @($assets | Where-Object { $_.name -like "*$($app.ipk_filter)*" })
+            if ($filtered.Count -gt 0) { $assets = $filtered }
+        }
+    } else {
+        # Patrón clásico: {id}_*.ipk
+        $assets = @($release.assets | Where-Object { $_.name -like "$($app.id)_*.ipk" })
+    }
+    if ($assets.Count -ne 1) { throw (T 'ipk_no_encontrado' @{nombre = $app.nombre}) }
     $asset = $assets[0]
-    if ($asset.browser_download_url -notmatch '^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/releases/download/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\.ipk$') { throw 'URL IPK inesperada.' }
-    Write-Host "Instalando $($app.nombre) $($release.tag_name)"
+    # URL relajada: cualquier descarga de release de GitHub terminada en .ipk
+    if ($asset.browser_download_url -notmatch '^https://github\.com/.+/releases/download/.+\.ipk$') {
+        throw (T 'url_ipk_inesperada')
+    }
+    Write-Host (T 'instalando_app' @{nombre = $app.nombre; version = $release.tag_name})
     $shell = @'
 set -eu
 app='__ID__'
@@ -123,10 +325,12 @@ test -f "/media/developer/apps/usr/palm/applications/$app/appinfo.json"
 rm -f "$ipk" "$out"
 echo "INSTALADO $app"
 '@
-    Ejecutar-TV ($shell.Replace('__ID__',$app.id).Replace('__URL__',$asset.browser_download_url))
+    Ejecutar-TV ($shell.Replace('__ID__', $app.id).Replace('__URL__', $asset.browser_download_url))
+    Write-Host (T 'app_instalada' @{nombre = $app.nombre})
 }
 
 function Instalar-OYG {
+    Write-Host (T 'oyg_instalando')
     $flag = if ($OygExperimental) { '1' } else { 'auto' }
     $shell = @'
 set -eu
@@ -150,56 +354,89 @@ OYG_NETWORK_BLOCK=1 OYG_NETWORK_STRICT=1 /var/lib/own-your-glass/oyg harden
 /var/lib/own-your-glass/oyg verify
 rm -f /tmp/oyg-install-app.sh /tmp/oyg-toolkit.tar.gz
 '@
-    Ejecutar-TV ($shell.Replace('__FORCE__',$flag))
+    Ejecutar-TV ($shell.Replace('__FORCE__', $flag))
 }
 
+# ── Flujo principal ─────────────────────────────────────────────────────────
+
 try {
-    if (-not (Get-Command ssh.exe -ErrorAction SilentlyContinue)) { throw 'Windows necesita su cliente OpenSSH.' }
+    if (-not (Get-Command ssh.exe -ErrorAction SilentlyContinue)) { throw (T 'ssh_no_encontrado') }
+
+    # Menú de fase: única entrada interactiva del script
     if (-not $Fase) {
-        Write-Host '1. Root persistente + Homebrew Channel'
-        Write-Host '2. OTA + Luma + Home Chooser + YouTube Cobalt + Xuper + Own Your Glass'
-        $Fase = Read-Host 'Fase'
-        if ($Fase -notin @('1','2')) { throw 'Fase invalida.' }
+        Write-Host (T 'fase1_titulo')
+        Write-Host (T 'fase2_titulo')
+        $Fase = Read-Host (T 'fase_prompt')
+        if ($Fase -notin @('1', '2')) { throw (T 'fase_invalida') }
     }
+
+    # Selección de televisor por SSDP o IP manual
     if (-not $IP) { $IP = Seleccionar-TV }
     $ipObj = $null
-    if (-not [Net.IPAddress]::TryParse($IP,[ref]$ipObj) -or $ipObj.AddressFamily -ne [Net.Sockets.AddressFamily]::InterNetwork) { throw 'IP IPv4 invalida.' }
-    $IP=$ipObj.ToString()
+    if (-not [Net.IPAddress]::TryParse($IP, [ref]$ipObj) -or $ipObj.AddressFamily -ne [Net.Sockets.AddressFamily]::InterNetwork) {
+        throw 'IP IPv4 invalida.'
+    }
+    $IP = $ipObj.ToString()
+
     if ($Fase -eq '1') {
         if (Tiene-Root -Silencioso) {
-            Write-Host 'Root y Homebrew existentes.'
+            Write-Host (T 'root_existente')
         } else {
-            $existente = Read-Host 'Si ya tienes Homebrew y SSH activos, escribe S; si no, Enter'
-            if ($existente -eq 'S') {
-                if (-not (Tiene-Root)) { throw 'No se pudo verificar root y Homebrew existentes.' }
-            } else {
-                ManifestBro
-                if ((Read-Host 'Homebrew Channel aparecio en el TV? (S/N)') -ne 'S') {
-                    Write-Host 'ManifestBro no confirmado. Ejecutando alternativa SlopBro, sin Developer Mode.'
-                    SlopBro
-                }
+            $rooteado = $false
+            foreach ($metodo in @('ManifestBro','SlopBro')) {
+                try { & $metodo }
+                catch { Write-Host ("$metodo`: " + $_.Exception.Message) }
+                Write-Host (T 'activa_ssh_instrucciones')
+                if (Esperar-SSH -Timeout 180 -Intervalo 10) { $rooteado = $true; break }
+            }
+            if (-not $rooteado -and -not (Esperar-SSH -Timeout 300 -Intervalo 10)) { throw (T 'root_fallido') }
+        }
+        Ejecutar-TV $script:OtaCommand
+        $antes = Estado-Arranque
+        Esperar-Reinicio $antes
+        Ejecutar-TV $script:OtaVerify
+        Write-Host (T 'ota_bloqueado')
+        Write-Host (T 'root_verificado')
+        Write-Host (T 'fase1_completa')
+    } else {
+        if (-not (Tiene-Root -Silencioso)) { throw (T 'falta_root') }
+        Ejecutar-TV $script:OtaCommand
+        Write-Host (T 'apps_titulo')
+        $descKey = "descripcion_$Lang"
+        foreach ($app in $catalogo.apps) { Write-Host ("  - {0}: {1}" -f $app.nombre, $app.$descKey) }
+        $fallidos = @()
+        foreach ($app in $catalogo.apps) {
+            try { Instalar-IPK $app }
+            catch [System.UnauthorizedAccessException] { throw }
+            catch {
+                $fallidos += $app.nombre
+                Write-Host (T 'app_fallo' @{nombre = $app.nombre; error = $_.Exception.Message})
             }
         }
-        if (-not (Verificar-Root)) { throw 'Root y Homebrew no verificados tras reinicio. No ejecutes fase 2 hasta completar fase 1.' }
-        Write-Host 'FASE 1 VERIFICADA: root y Homebrew Channel accesibles por SSH despues del reinicio.'
-    } else {
-        if (-not (Tiene-Root)) { throw 'Falta root SSH o Homebrew Channel. Completa fase 1.' }
-        Ejecutar-TV 'touch /var/luna/preferences/webosbrew_block_updates && test -f /var/luna/preferences/webosbrew_block_updates'
-        foreach ($app in $catalogo.apps) { Instalar-IPK $app }
-        # OYG al final para no interferir con las descargas o la deteccion inicial.
         Instalar-OYG
-        Ejecutar-TV 'luna-send -n 1 luna://com.webos.applicationManager/launch ''{"id":"org.webosbrew.homechooser"}'''
-        Write-Host 'Selecciona Luma en Home Chooser y confirma con el control remoto.'
-        [void](Read-Host 'Presiona Enter despues de seleccionar Luma y reiniciar desde Homebrew')
-        if (-not (Tiene-Root)) { throw 'No se pudo verificar persistencia SSH despues del reinicio.' }
-        Ejecutar-TV 'set -e; test -f /var/luna/preferences/webosbrew_block_updates; /var/lib/own-your-glass/oyg verify'
+        if ($fallidos.Count -gt 0) { throw (T 'fase2_incompleta' @{total = "$($fallidos.Count)"}) }
+        $antes = Estado-Arranque
+        if ($null -eq $antes) { throw (T 'reinicio_no_verificado') }
+        Write-Host (T 'abrir_homechooser')
+        Ejecutar-TV 'luna-send -n 1 luna://com.webos.applicationManager/launch ''{"id":"org.webosbrew.homechooser"}'' </dev/null'
+        Esperar-Reinicio $antes
+        Write-Host (T 'fase2_verificando')
+        Ejecutar-TV ($script:OtaVerify + "`n/var/lib/own-your-glass/oyg verify")
+        Write-Host (T 'ota_bloqueado')
         foreach ($app in $catalogo.apps) {
             Ejecutar-TV ("test -f /media/developer/apps/usr/palm/applications/{0}/appinfo.json" -f $app.id)
         }
-        Write-Host 'FASE 2: paquetes, OTA y OYG verificados tras reinicio. Comprueba el boton Home y reproduccion en pantalla.'
+        try { Ejecutar-TV 'test "$(cat /var/lib/webosbrew/homechooser/home 2>/dev/null)" = com.ecklf.luma && test -e /var/lib/webosbrew/init.d/homechooser' }
+        catch [System.UnauthorizedAccessException] { throw }
+        catch { throw (T 'luma_no_detectado') }
+        Write-Host (T 'luma_verificado')
+        Write-Host (T 'fase2_completa')
     }
     exit 0
 } catch {
-    Write-Host ("ERROR: " + $_.Exception.Message) -ForegroundColor Red
+    Write-Host ((T 'error_prefix') + ": " + $_.Exception.Message) -ForegroundColor Red
     exit 1
+} finally {
+    $script:SSHPassword = $null
+    if ($script:AskPassPath) { Remove-Item -LiteralPath $script:AskPassPath -Force -ErrorAction SilentlyContinue }
 }

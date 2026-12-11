@@ -1,0 +1,194 @@
+{
+  "banner": {
+    "es": " ╔═══════════════════════════════╗\n ║       S C O N E L @ B S       ║\n ║     · LG TV Installer ·       ║\n ╚═══════════════════════════════╝",
+    "en": " ╔═══════════════════════════════╗\n ║       S C O N E L @ B S       ║\n ║     · LG TV Installer ·       ║\n ╚═══════════════════════════════╝"
+  },
+  "disclaimer": {
+    "es": "AVISO: Este software modifica el sistema operativo del televisor.\nEl uso es bajo tu propia responsabilidad.\nLos autores no se hacen responsables de daños al dispositivo.",
+    "en": "NOTICE: This software modifies the TV's operating system.\nUse at your own risk.\nThe authors are not responsible for any damage to the device."
+  },
+  "fase1_titulo": {
+    "es": "1. Root persistente + Homebrew Channel",
+    "en": "1. Persistent root + Homebrew Channel"
+  },
+  "fase2_titulo": {
+    "es": "2. Instalar aplicaciones y optimización",
+    "en": "2. Install apps and optimization"
+  },
+  "fase_prompt": {
+    "es": "Fase: ",
+    "en": "Phase: "
+  },
+  "fase_invalida": {
+    "es": "Fase inválida.",
+    "en": "Invalid phase."
+  },
+  "ssh_no_encontrado": {
+    "es": "Instala el cliente OpenSSH del sistema.",
+    "en": "Install the system OpenSSH client."
+  },
+  "ssh_password_hint": {
+    "es": "Contraseña SSH por defecto: alpine",
+    "en": "Default SSH password: alpine"
+  },
+  "detectando_tv": {
+    "es": "Buscando televisores LG en la red...",
+    "en": "Searching for LG TVs on the network..."
+  },
+  "ssdp_fallo": {
+    "es": "No se encontraron televisores por SSDP.",
+    "en": "No TVs found via SSDP."
+  },
+  "tv_numero": {
+    "es": "Número del televisor (Enter para IP manual): ",
+    "en": "TV number (Enter for manual IP): "
+  },
+  "tv_ip_manual": {
+    "es": "IP del televisor LG: ",
+    "en": "LG TV IP address: "
+  },
+  "root_existente": {
+    "es": "Root y Homebrew Channel detectados.",
+    "en": "Root and Homebrew Channel detected."
+  },
+  "ejecutando_manifestbro": {
+    "es": "Ejecutando ManifestBro... Acepta el emparejamiento en el televisor si aparece.",
+    "en": "Running ManifestBro... Accept the pairing prompt on the TV if it appears."
+  },
+  "ejecutando_slopbro": {
+    "es": "No se pudo verificar root con ManifestBro. Probando SlopBro...",
+    "en": "Root could not be verified with ManifestBro. Trying SlopBro..."
+  },
+  "esperando_ssh": {
+    "es": "Esperando conexión SSH con el televisor...",
+    "en": "Waiting for SSH connection to the TV..."
+  },
+  "activa_ssh_instrucciones": {
+    "es": "Si Homebrew Channel aparece en el TV, ábrelo → Settings → activa SSH Server y Block system updates. Si acabas de activarlos, reinicia desde Homebrew Channel.",
+    "en": "If Homebrew Channel appears on the TV, open it → Settings → enable SSH Server and Block system updates. If you just enabled them, restart from Homebrew Channel."
+  },
+  "ssh_conectado": {
+    "es": "Conexión SSH establecida.",
+    "en": "SSH connection established."
+  },
+  "ssh_timeout": {
+    "es": "No se pudo conectar por SSH. Verifica que SSH esté activo en Homebrew Channel.",
+    "en": "Could not connect via SSH. Verify SSH is enabled in Homebrew Channel."
+  },
+  "root_verificado": {
+    "es": "Root OK. Homebrew Channel instalado.",
+    "en": "Root OK. Homebrew Channel installed."
+  },
+  "root_fallido": {
+    "es": "No se pudo verificar root y Homebrew tras los intentos.",
+    "en": "Could not verify root and Homebrew after all attempts."
+  },
+  "fase1_completa": {
+    "es": "FASE 1 COMPLETA: root, Homebrew y bloqueo OTA verificados después del reinicio.",
+    "en": "PHASE 1 COMPLETE: root, Homebrew and OTA block verified after restart."
+  },
+  "falta_root": {
+    "es": "Falta root SSH o Homebrew Channel. Completa la fase 1 primero.",
+    "en": "Missing SSH root or Homebrew Channel. Complete phase 1 first."
+  },
+  "ota_bloqueado": {
+    "es": "Bloqueo OTA y redirección de servidores de actualización verificados.",
+    "en": "OTA flag and update-server redirection verified."
+  },
+  "apps_titulo": {
+    "es": "Instalando las siguientes aplicaciones:",
+    "en": "Installing the following apps:"
+  },
+  "instalando_app": {
+    "es": "Instalando {nombre} {version}...",
+    "en": "Installing {nombre} {version}..."
+  },
+  "app_instalada": {
+    "es": "INSTALADO: {nombre}",
+    "en": "INSTALLED: {nombre}"
+  },
+  "ipk_no_encontrado": {
+    "es": "No se encontró IPK de {nombre}.",
+    "en": "IPK not found for {nombre}."
+  },
+  "url_ipk_inesperada": {
+    "es": "URL de IPK inesperada.",
+    "en": "Unexpected IPK URL."
+  },
+  "oyg_instalando": {
+    "es": "Instalando Own Your Glass (SAFE + STRICT + Debloat)...",
+    "en": "Installing Own Your Glass (SAFE + STRICT + Debloat)..."
+  },
+  "abrir_homechooser": {
+    "es": "Abriendo Home Chooser. Selecciona Luma con el control remoto del TV.",
+    "en": "Opening Home Chooser. Select Luma with the TV remote."
+  },
+  "esperando_reinicio": {
+    "es": "Reinicia el TV desde Homebrew Channel. Esperando reconexión SSH...",
+    "en": "Restart the TV from Homebrew Channel. Waiting for SSH reconnection..."
+  },
+  "fase2_verificando": {
+    "es": "Verificando instalación...",
+    "en": "Verifying installation..."
+  },
+  "fase2_completa": {
+    "es": "FASE 2 COMPLETA: 8 aplicaciones, bloqueo OTA, Own Your Glass y selección de Luma verificados tras el reinicio.\nComprueba el botón Home y la reproducción en pantalla.",
+    "en": "PHASE 2 COMPLETE: 8 apps, OTA block, Own Your Glass and Luma selection verified after restart.\nCheck the Home button and playback on screen."
+  },
+  "cancelado": {
+    "es": "Cancelado.",
+    "en": "Cancelled."
+  },
+  "error_prefix": {
+    "es": "ERROR",
+    "en": "ERROR"
+  },
+  "operacion_remota_fallida": {
+    "es": "Operación remota fallida (SSH: {code}).",
+    "en": "Remote operation failed (SSH: {code})."
+  },
+  "verificacion_ssh_fallida": {
+    "es": "No se pudo verificar persistencia SSH después del reinicio.",
+    "en": "Could not verify SSH persistence after restart."
+  },
+  "app_fallo": {
+    "es": "FALLO al instalar {nombre}: {error}",
+    "en": "FAILED to install {nombre}: {error}"
+  },
+  "apps_con_fallos": {
+    "es": "{total} app(s) no se instalaron. Revisa los errores anteriores.",
+    "en": "{total} app(s) failed to install. Check errors above."
+  },
+  "ota_fallo": {
+    "es": "No se pudo bloquear OTA: {error}",
+    "en": "Could not block OTA: {error}"
+  },
+  "reinicio_no_verificado": {
+    "es": "Reinicio no verificado. No se pudo comprobar un nuevo arranque del televisor.",
+    "en": "Restart not verified. Could not confirm a new TV boot."
+  },
+  "luma_verificado": {
+    "es": "Selección de Luma guardada y persistente en Home Chooser.",
+    "en": "Luma selection saved and persistent in Home Chooser."
+  },
+  "luma_no_detectado": {
+    "es": "No se pudo verificar la selección persistente de Luma en Home Chooser.",
+    "en": "Could not verify the persistent Luma selection in Home Chooser."
+  },
+  "fase2_incompleta": {
+    "es": "FASE 2 INCOMPLETA: {total} app(s) no se instalaron.",
+    "en": "PHASE 2 INCOMPLETE: {total} app(s) failed to install."
+  },
+  "ssh_password_prompt": {
+    "es": "Contraseña SSH de {ip}: ",
+    "en": "SSH password for {ip}: "
+  },
+  "ssh_auth_fallo": {
+    "es": "No se pudo autenticar por SSH. Comprueba la contraseña del televisor.",
+    "en": "SSH authentication failed. Check the TV password."
+  },
+  "ssh_hostkey_fallo": {
+    "es": "No se pudo verificar la identidad SSH del televisor.",
+    "en": "Could not verify the TV SSH host identity."
+  }
+}

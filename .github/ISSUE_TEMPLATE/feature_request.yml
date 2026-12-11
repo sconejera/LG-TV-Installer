@@ -1,0 +1,15 @@
+name: Feature Request / Solicitud
+description: Suggest a feature / Sugerir una mejora
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description / Descripción
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives / Alternativas
