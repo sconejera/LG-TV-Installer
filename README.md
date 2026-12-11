@@ -23,7 +23,7 @@ Instalador automático para televisores LG webOS en **Windows**, **Linux** y **A
 | Fase | Componentes |
 | --- | --- |
 | 1 — Root y Homebrew | Cascada automática: ManifestBro → SlopBro. SSH persistente y bloqueo de actualizaciones OTA |
-| 2 — Aplicaciones y optimización | 8 apps + Own Your Glass (SAFE + STRICT + Debloat) |
+| 2 — Aplicaciones y optimización | 8 apps seleccionables + Own Your Glass opcional (SAFE + STRICT + Debloat) |
 
 Si ya tienes root, Homebrew Channel y SSH activos, puedes ir directamente a la fase 2.
 
@@ -132,9 +132,9 @@ ManifestBro utiliza el puerto TCP 50000 del equipo que ejecuta la fase 1. Si hay
 sudo ufw allow from 192.168.1.50 to any port 50000 proto tcp
 ```
 
-### Android — APK independiente (v1.2)
+### Android — APK independiente (v1.3)
 
-La aplicación Android v1.2 incorpora el motor Python original, cliente SSH, nueva interfaz gráfica y selector de idioma. No requiere Termux ni root en el teléfono. Compatible con Android 7.0+ (ARM de 32/64 bits y x86_64).
+La aplicación Android v1.3 incorpora el motor Python original, cliente SSH, nueva interfaz gráfica y selector de idioma. No requiere Termux ni root en el teléfono. Compatible con Android 7.0+ (ARM de 32/64 bits y x86_64).
 
 La APK se publica automáticamente en [Releases](https://github.com/sconejera/LG-TV-Installer/releases) cuando la compilación y la verificación de firma terminan correctamente. Descarga `LG-TV-Installer.apk` desde **Assets** del release. También se conserva el artefacto **LG-TV-Installer-APK** en [GitHub Actions](https://github.com/sconejera/LG-TV-Installer/actions/workflows/android-apk.yml). Cada versión se publica una sola vez.
 
@@ -196,13 +196,13 @@ No se instala Homebrew por separado. Si ya lo tienes instalado y SSH activo, no 
 
 ### Fase 2: aplicaciones y optimización
 
-La fase 2 instala las 8 aplicaciones automáticamente con un solo botón.
+La fase 2 muestra las ocho aplicaciones con una explicación y permite elegir cuáles instalar. Own Your Glass (reduce publicidad, rastreo y procesos innecesarios del sistema) es una opción de optimización independiente. Todo está marcado inicialmente; desmarca lo que no quieras y pulsa Instalar (Enter en consola).
 
-1. Ejecuta la fase 2. El instalador comprueba root, SSH y Homebrew.
-2. Habilita la marca de bloqueo OTA e instala los IPK originales de las 8 aplicaciones: Luma, Home Chooser, YouTube Cobalt AdFree, Xuper, StremCompat, Hearth, Chromium y YTNative.
-3. Instala Own Your Glass y aplica su perfil CLI: SAFE por defecto, STRICT de red y Debloat por defecto.
-4. Cuando se abra Home Chooser, selecciona **Luma** y confirma con el control remoto.
-5. Reinicia desde Homebrew. El instalador detecta el reinicio automáticamente y verifica SSH, paquetes, bloqueo OTA, Own Your Glass y la selección guardada de Luma.
+1. Ejecuta la fase 2 y selecciona las aplicaciones y la optimización. El instalador comprueba root, SSH y Homebrew.
+2. Habilita la marca de bloqueo OTA e instala los IPK originales de las aplicaciones seleccionadas entre: Luma, Home Chooser, YouTube Cobalt AdFree, Xuper, StremCompat, Hearth, Chromium y YTNative.
+3. Si seleccionaste Own Your Glass, lo instala y aplica su perfil CLI: SAFE por defecto, STRICT de red y Debloat por defecto.
+4. Si seleccionaste Luma y Home Chooser, se abre Home Chooser: selecciona **Luma** con el control remoto.
+5. Reinicia desde Homebrew. El instalador detecta el reinicio automáticamente y verifica SSH, bloqueo OTA y los paquetes seleccionados, además de Own Your Glass y Luma si corresponde.
 6. Comprueba el botón Home y abre las aplicaciones en pantalla.
 
 ### Own Your Glass
@@ -265,7 +265,7 @@ Automatic installer for LG webOS TVs on **Windows**, **Linux** and **Android**. 
 | Phase | Components |
 | --- | --- |
 | 1 — Root and Homebrew | Automatic cascade: ManifestBro → SlopBro. Persistent SSH and OTA update blocking |
-| 2 — Apps and optimization | 8 apps + Own Your Glass (SAFE + STRICT + Debloat) |
+| 2 — Apps and optimization | 8 selectable apps + optional Own Your Glass (SAFE + STRICT + Debloat) |
 
 If you already have root, Homebrew Channel and SSH active, you can skip to phase 2.
 
@@ -374,9 +374,9 @@ ManifestBro uses TCP port 50000 on the machine running phase 1. If a firewall is
 sudo ufw allow from 192.168.1.50 to any port 50000 proto tcp
 ```
 
-### Android — Standalone APK (v1.2)
+### Android — Standalone APK (v1.3)
 
-The Android v1.2 app includes the original Python engine, SSH client, new UI and language selector. No Termux or phone root required. Compatible with Android 7.0+ (32/64-bit ARM and x86_64).
+The Android v1.3 app includes the original Python engine, SSH client, new UI and language selector. No Termux or phone root required. Compatible with Android 7.0+ (32/64-bit ARM and x86_64).
 
 The APK is published automatically to [Releases](https://github.com/sconejera/LG-TV-Installer/releases) when the build and signature verification complete successfully. Download `LG-TV-Installer.apk` from the release **Assets**. The **LG-TV-Installer-APK** artifact is also available in [GitHub Actions](https://github.com/sconejera/LG-TV-Installer/actions/workflows/android-apk.yml). Each version is published once.
 
@@ -438,13 +438,13 @@ Homebrew is not installed separately. If you already have it installed and SSH a
 
 ### Phase 2: apps and optimization
 
-Phase 2 installs all 8 apps automatically with a single button.
+Phase 2 displays all eight apps with descriptions and lets you choose which to install. Own Your Glass (reduces system ads, tracking and unnecessary processes) is a separate optimization option. Everything is checked initially; uncheck what you don't want and press Install (Enter in the console).
 
-1. Run phase 2. The installer checks root, SSH and Homebrew.
-2. Enables the OTA block flag and installs the original IPKs for all 8 apps: Luma, Home Chooser, YouTube Cobalt AdFree, Xuper, StremCompat, Hearth, Chromium and YTNative.
-3. Installs Own Your Glass and applies its CLI profile: SAFE default, STRICT network and Debloat default.
-4. When Home Chooser opens, select **Luma** and confirm with the remote control.
-5. Restart from Homebrew. The installer detects the restart automatically and verifies SSH, packages, OTA blocking, Own Your Glass and the saved Luma selection.
+1. Run phase 2 and select the apps and optimization. The installer checks root, SSH and Homebrew.
+2. Enables the OTA block flag and installs the original IPKs for the selected apps from: Luma, Home Chooser, YouTube Cobalt AdFree, Xuper, StremCompat, Hearth, Chromium and YTNative.
+3. If selected, installs Own Your Glass and applies its CLI profile: SAFE default, STRICT network and Debloat default.
+4. If you selected both Luma and Home Chooser, Home Chooser opens: select **Luma** with the remote.
+5. Restart from Homebrew. The installer detects the restart automatically and verifies SSH, OTA blocking and the selected packages, plus Own Your Glass and Luma where applicable.
 6. Check the Home button and open the apps on screen.
 
 ### Own Your Glass

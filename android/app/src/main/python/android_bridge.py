@@ -91,7 +91,7 @@ def slopbro(ip):
     run_upstream(archivo, [ip])
 
 
-def run(ui, phase, address, lang="es"):
+def run(ui, phase, address, lang="es", selected_json=None, optimize=True):
     stream = Log(ui)
     old_input = builtins.input
     old_ssh = motor.ssh
@@ -130,7 +130,7 @@ def run(ui, phase, address, lang="es"):
             if phase == "1":
                 motor.fase1(ip)
             elif phase == "2":
-                motor.fase2(ip, False)
+                motor.fase2(ip, False, json.loads(selected_json) if selected_json is not None else None, bool(optimize))
             else:
                 raise ValueError("Fase invalida")
         except KeyboardInterrupt:

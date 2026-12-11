@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""LG-TV-Installer v1.2: instalador automatizado para televisores LG webOS."""
+"""LG-TV-Installer v1.3: instalador automatizado para televisores LG webOS."""
 import argparse
 import atexit
 import getpass
@@ -331,6 +331,30 @@ def instalar_oyg(ip, experimental):
     ejecutar_tv(ip, OYG_SHELL.replace("__FORCE__", "1" if experimental else "auto"))
 
 
+def seleccionar_apps():
+    """Checklist del catálogo para Windows/Linux/Termux en modo consola."""
+    apps = json.loads(CATALOGO.read_text(encoding="utf-8"))["apps"]
+    opciones = [f"{app['nombre']} — {app.get(f'descripcion_{LANG}', '')}" for app in apps]
+    opciones.append(t("oyg_descripcion"))
+    marcas = [True] * len(opciones)
+    while True:
+        print(t("apps_seleccion"))
+        for numero, (nombre, marcada) in enumerate(zip(opciones, marcas), 1):
+            print(f"  [{'x' if marcada else ' '}] {numero}. {nombre}")
+        respuesta = input(t("apps_prompt")).strip()
+        if not respuesta:
+            return [app["nombre"] for app, marcada in zip(apps, marcas) if marcada], marcas[-1]
+        try:
+            indices = {int(n) - 1 for n in respuesta.replace(",", " ").split()}
+            if not indices or any(i < 0 or i >= len(marcas) for i in indices):
+                raise ValueError
+        except ValueError:
+            print(t("apps_numero_invalido"))
+            continue
+        for i in indices:
+            marcas[i] = not marcas[i]
+
+
 # --- Fases del instalador ---
 
 
@@ -363,12 +387,19 @@ def fase1(ip):
     print(t("fase1_completa"))
 
 
-def fase2(ip, experimental):
-    """Instalar y verificar las aplicaciones y la optimización."""
+def fase2(ip, experimental, seleccion=None, optimizar=True):
+    """Instalar y verificar únicamente las aplicaciones y opciones elegidas."""
+    apps = json.loads(CATALOGO.read_text(encoding="utf-8"))["apps"]
+    if seleccion is not None:
+        apps = [app for app in apps if app["nombre"] in seleccion]
+    if not apps and not optimizar:
+        print(t("apps_ninguna"))
+        return
+    ids = {app["id"] for app in apps}
+    configurar_luma = {"com.ecklf.luma", "org.webosbrew.homechooser"} <= ids
     if not verificar_root(ip):
         raise RuntimeError(t("falta_root"))
     ejecutar_tv(ip, _OTA)
-    apps = json.loads(CATALOGO.read_text(encoding="utf-8"))["apps"]
     print(t("apps_titulo"))
     for app in apps:
         print(f"  · {app['nombre']} — {app.get(f'descripcion_{LANG}', '')}")
@@ -382,31 +413,37 @@ def fase2(ip, experimental):
         except Exception as exc:
             fallidos.append(app["nombre"])
             print(t("app_fallo", nombre=app["nombre"], error=str(exc)))
-    print(t("oyg_instalando"))
-    instalar_oyg(ip, experimental)
+    if optimizar:
+        print(t("oyg_instalando"))
+        instalar_oyg(ip, experimental)
     if fallidos:
         raise RuntimeError(t("fase2_incompleta", total=str(len(fallidos))))
     antes = _estado_arranque(ip)
     if antes is None:
         raise RuntimeError(t("reinicio_no_verificado"))
-    print(t("abrir_homechooser"))
-    ejecutar_tv(ip, "luna-send -n 1 luna://com.webos.applicationManager/launch "
-                    "'{\"id\":\"org.webosbrew.homechooser\"}' </dev/null")
+    if configurar_luma:
+        print(t("abrir_homechooser"))
+        ejecutar_tv(ip, "luna-send -n 1 luna://com.webos.applicationManager/launch "
+                        "'{\"id\":\"org.webosbrew.homechooser\"}' </dev/null")
     esperar_reinicio(ip, antes)
 
     print(t("fase2_verificando"))
-    ejecutar_tv(ip, _VERIFY_OTA + "\n/var/lib/own-your-glass/oyg verify")
+    ejecutar_tv(ip, _VERIFY_OTA)
     print(t("ota_bloqueado"))
+    if optimizar:
+        ejecutar_tv(ip, "/var/lib/own-your-glass/oyg verify")
+        print(t("oyg_verificado"))
     for app in apps:
         ejecutar_tv(ip, f"test -f /media/developer/apps/usr/palm/applications/{app['id']}/appinfo.json")
-    try:
-        ejecutar_tv(ip, _LUMA_CMD)
-    except SSHConnectionError:
-        raise
-    except RuntimeError as exc:
-        raise RuntimeError(t("luma_no_detectado")) from exc
-    print(t("luma_verificado"))
-    print(t("fase2_completa"))
+    if configurar_luma:
+        try:
+            ejecutar_tv(ip, _LUMA_CMD)
+        except SSHConnectionError:
+            raise
+        except RuntimeError as exc:
+            raise RuntimeError(t("luma_no_detectado")) from exc
+        print(t("luma_verificado"))
+    print(t("fase2_completa", total=len(apps)))
 
 
 # --- Punto de entrada ---
@@ -416,7 +453,7 @@ def main():
     """Punto de entrada principal del instalador."""
     global LANG
 
-    parser = argparse.ArgumentParser(description="LG-TV-Installer v1.2")
+    parser = argparse.ArgumentParser(description="LG-TV-Installer v1.3")
     parser.add_argument(
         "--fase", choices=("1", "2"),
         help="1: Root y Homebrew; 2: aplicaciones y optimización",
@@ -450,7 +487,7 @@ def main():
 
     CACHE.mkdir(parents=True, exist_ok=True)
 
-    # Selección de fase (único input del flujo principal)
+    # Selección de fase
     fase = args.fase
     if not fase:
         print(t("fase1_titulo"))
@@ -460,6 +497,13 @@ def main():
     if fase not in ("1", "2"):
         raise RuntimeError(t("fase_invalida"))
 
+    seleccion, optimizar = None, True
+    if fase == "2":
+        seleccion, optimizar = seleccionar_apps()
+        if not seleccion and not optimizar:
+            print(t("apps_ninguna"))
+            return 0
+
     # Selección de televisor
     ip = str(ipaddress.IPv4Address(args.ip or seleccionar_tv()))
 
@@ -467,7 +511,7 @@ def main():
         if fase == "1":
             fase1(ip)
         else:
-            fase2(ip, args.oyg_experimental)
+            fase2(ip, args.oyg_experimental, seleccion, optimizar)
     finally:
         _limpiar_ssh(ip)
 

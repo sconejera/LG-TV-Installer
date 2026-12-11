@@ -4,29 +4,29 @@
       "nombre": "Luma",
       "repo": "ecklf/lg-luma",
       "id": "com.ecklf.luma",
-      "descripcion_es": "Interfaz visual alternativa con temas oscuros",
-      "descripcion_en": "Alternative visual interface with dark themes"
+      "descripcion_es": "Cambia la pantalla de inicio del televisor por una interfaz alternativa.",
+      "descripcion_en": "Replace the TV home screen with an alternative interface."
     },
     {
       "nombre": "Home Chooser",
       "repo": "webosbrew/home-chooser",
       "id": "org.webosbrew.homechooser",
-      "descripcion_es": "Elige qué launcher se abre con el botón Home",
-      "descripcion_en": "Choose which launcher opens with the Home button"
+      "descripcion_es": "Permite elegir qué pantalla de inicio se abre con el botón Home.",
+      "descripcion_en": "Choose which home screen opens with the Home button."
     },
     {
       "nombre": "YouTube Cobalt AdFree",
       "repo": "RF1705/youtube-webos-cobalt-adfree",
       "id": "youtube.leanback.v4",
-      "descripcion_es": "YouTube sin anuncios con motor Cobalt",
-      "descripcion_en": "Ad-free YouTube powered by Cobalt engine"
+      "descripcion_es": "Mira YouTube con una interfaz para TV sin anuncios del cliente.",
+      "descripcion_en": "Watch YouTube with an ad-free TV client."
     },
     {
       "nombre": "Xuper",
       "repo": "cristianco7/XUPER-HYDRA-PORT-WEBOS",
       "id": "com.webosflux.xuptertv.fidelity",
-      "descripcion_es": "Reproductor multimedia con soporte amplio de formatos",
-      "descripcion_en": "Media player with wide format support"
+      "descripcion_es": "Reproduce contenido multimedia en el televisor.",
+      "descripcion_en": "Play multimedia content on your TV."
     },
     {
       "nombre": "StremCompat",
@@ -34,29 +34,29 @@
       "id": "io.github.alexesmm.legacytv",
       "ipk_prefix": "StremCompat-",
       "ipk_filter": "1080p",
-      "descripcion_es": "Stremio para webOS: películas y series por streaming",
-      "descripcion_en": "Stremio for webOS: movies and series via streaming"
+      "descripcion_es": "Organiza y reproduce películas y series mediante Stremio para webOS.",
+      "descripcion_en": "Organize and play movies and series with Stremio for webOS."
     },
     {
       "nombre": "Hearth",
       "repo": "rudra-avatar/Hearth",
       "id": "tld.my.customlauncher",
-      "descripcion_es": "Launcher personalizado para tu TV",
-      "descripcion_en": "Custom launcher for your TV"
+      "descripcion_es": "Otra pantalla de inicio personalizada para tu televisor.",
+      "descripcion_en": "Another customizable home screen for your TV."
     },
     {
       "nombre": "Chromium",
       "repo": "sarahahzub/WebOS-Chromium",
       "id": "io.github.sarahahzub.chromium",
-      "descripcion_es": "Navegador web Chromium",
-      "descripcion_en": "Chromium web browser"
+      "descripcion_es": "Navega por sitios web desde el televisor.",
+      "descripcion_en": "Browse websites on your TV."
     },
     {
       "nombre": "YTNative",
       "repo": "danzig666/ytnative",
       "id": "io.github.danzig666.ytnative",
-      "descripcion_es": "YouTube nativo de alto rendimiento",
-      "descripcion_en": "High-performance native YouTube"
+      "descripcion_es": "Cliente nativo de YouTube de alto rendimiento para webOS.",
+      "descripcion_en": "High-performance native YouTube client for webOS."
     }
   ]
 }

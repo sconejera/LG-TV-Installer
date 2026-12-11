@@ -132,8 +132,8 @@
     "en": "Verifying installation..."
   },
   "fase2_completa": {
-    "es": "FASE 2 COMPLETA: 8 aplicaciones, bloqueo OTA, Own Your Glass y selección de Luma verificados tras el reinicio.\nComprueba el botón Home y la reproducción en pantalla.",
-    "en": "PHASE 2 COMPLETE: 8 apps, OTA block, Own Your Glass and Luma selection verified after restart.\nCheck the Home button and playback on screen."
+    "es": "FASE 2 COMPLETA: {total} aplicaciones seleccionadas verificadas después del reinicio.",
+    "en": "PHASE 2 COMPLETE: {total} selected apps verified after restart."
   },
   "cancelado": {
     "es": "Cancelado.",
@@ -190,5 +190,29 @@
   "ssh_hostkey_fallo": {
     "es": "No se pudo verificar la identidad SSH del televisor.",
     "en": "Could not verify the TV SSH host identity."
+  },
+  "apps_seleccion": {
+    "es": "Selecciona las aplicaciones que deseas instalar:",
+    "en": "Select the apps you want to install:"
+  },
+  "apps_prompt": {
+    "es": "Enter = instalar selección; escribe los números separados por espacios para marcar/desmarcar: ",
+    "en": "Enter = install selection; type space-separated numbers to check/uncheck: "
+  },
+  "apps_numero_invalido": {
+    "es": "Selecciona números de la lista.",
+    "en": "Choose numbers from the list."
+  },
+  "apps_ninguna": {
+    "es": "No seleccionaste ninguna aplicación ni optimización. No se realizaron cambios.",
+    "en": "No apps or optimization selected. No changes made."
+  },
+  "oyg_descripcion": {
+    "es": "Own Your Glass (optimización): reduce publicidad, rastreo y procesos innecesarios del sistema.",
+    "en": "Own Your Glass (optimization): reduces system ads, tracking and unnecessary processes."
+  },
+  "oyg_verificado": {
+    "es": "Own Your Glass verificado.",
+    "en": "Own Your Glass verified."
   }
 }

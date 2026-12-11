@@ -21,6 +21,7 @@ import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicReference;
 import org.json.JSONObject;
+import org.json.JSONArray;
 
 public class MainActivity extends Activity {
 
@@ -43,29 +44,29 @@ public class MainActivity extends Activity {
     private static final HashMap<String, HashMap<String, String>> S = new HashMap<>();
     private static final String[][] APPS = {
         {"Luma",
-         "Interfaz visual alternativa con temas oscuros",
-         "Alternative visual interface with dark themes"},
+         "Cambia la pantalla de inicio del televisor por una interfaz alternativa.",
+         "Replace the TV home screen with an alternative interface."},
         {"Home Chooser",
-         "Elige qu\u00e9 launcher se abre con el bot\u00f3n Home",
-         "Choose which launcher opens with the Home button"},
+         "Permite elegir qué pantalla de inicio se abre con el botón Home.",
+         "Choose which home screen opens with the Home button."},
         {"YouTube Cobalt AdFree",
-         "YouTube sin anuncios con motor Cobalt",
-         "Ad-free YouTube powered by Cobalt engine"},
+         "Mira YouTube con una interfaz para TV sin anuncios del cliente.",
+         "Watch YouTube with an ad-free TV client."},
         {"Xuper",
-         "Reproductor multimedia con soporte amplio de formatos",
-         "Media player with wide format support"},
+         "Reproduce contenido multimedia en el televisor.",
+         "Play multimedia content on your TV."},
         {"StremCompat",
-         "Stremio para webOS: pel\u00edculas y series por streaming",
-         "Stremio for webOS: movies and series via streaming"},
+         "Organiza y reproduce películas y series mediante Stremio para webOS.",
+         "Organize and play movies and series with Stremio for webOS."},
         {"Hearth",
-         "Launcher personalizado para tu TV",
-         "Custom launcher for your TV"},
+         "Otra pantalla de inicio personalizada para tu televisor.",
+         "Another customizable home screen for your TV."},
         {"Chromium",
-         "Navegador web Chromium",
-         "Chromium web browser"},
+         "Navega por sitios web desde el televisor.",
+         "Browse websites on your TV."},
         {"YTNative",
-         "YouTube nativo de alto rendimiento",
-         "High-performance native YouTube"},
+         "Cliente nativo de YouTube de alto rendimiento para webOS.",
+         "High-performance native YouTube client for webOS."},
     };
 
     static {
@@ -83,10 +84,18 @@ public class MainActivity extends Activity {
         en.put("phase1_sub", "Root your TV in one step");
         es.put("phase2",     "\ud83d\udce6 Instalar Apps");
         en.put("phase2",     "\ud83d\udce6 Install Apps");
-        es.put("phase2_sub", "8 apps, un toque");
-        en.put("phase2_sub", "8 apps, one tap");
-        es.put("apps_title", "Aplicaciones incluidas");
-        en.put("apps_title", "Included apps");
+        es.put("phase2_sub", "Elige las apps que quieres instalar");
+        en.put("phase2_sub", "Choose the apps you want to install");
+        es.put("apps_title", "8 aplicaciones disponibles");
+        en.put("apps_title", "8 available apps");
+        es.put("apps_select", "Selecciona las aplicaciones");
+        en.put("apps_select", "Select apps");
+        es.put("install", "Instalar");
+        en.put("install", "Install");
+        es.put("oyg_description", "Own Your Glass (optimización) — Reduce publicidad, rastreo y procesos innecesarios del sistema.");
+        en.put("oyg_description", "Own Your Glass (optimization) — Reduces system ads, tracking and unnecessary processes.");
+        es.put("apps_none", "No seleccionaste ninguna aplicación ni optimización.");
+        en.put("apps_none", "No apps or optimization selected.");
         es.put("ok",         "Continuar");
         en.put("ok",         "Continue");
         es.put("cancel",     "Cancelar");
@@ -264,7 +273,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams p2Lp = new LinearLayout.LayoutParams(-1, -2);
         p2Lp.topMargin = dp(8);
         root.addView(phase2Btn, p2Lp);
-        phase2Btn.setOnClickListener(v -> startPhase("2"));
+        phase2Btn.setOnClickListener(v -> showAppsDialog());
 
         /* 8. Apps card */
         LinearLayout appsCard = new LinearLayout(this);
@@ -339,7 +348,40 @@ public class MainActivity extends Activity {
 
     /* -- Phase execution ----------------------------------- */
 
+    private void showAppsDialog() {
+        if (busy) return;
+        String[] labels = new String[APPS.length + 1];
+        boolean[] checked = new boolean[labels.length];
+        java.util.Arrays.fill(checked, true);
+        int description = "es".equals(lang) ? 1 : 2;
+        for (int i = 0; i < APPS.length; i++) {
+            labels[i] = APPS[i][0] + "\n" + APPS[i][description];
+        }
+        labels[APPS.length] = t("oyg_description");
+        new AlertDialog.Builder(this)
+            .setTitle(t("apps_select"))
+            .setMultiChoiceItems(labels, checked, (dialog, which, value) -> checked[which] = value)
+            .setPositiveButton(t("install"), (dialog, which) -> {
+                JSONArray selected = new JSONArray();
+                for (int i = 0; i < APPS.length; i++) {
+                    if (checked[i]) selected.put(APPS[i][0]);
+                }
+                boolean optimize = checked[APPS.length];
+                if (selected.length() == 0 && !optimize) {
+                    Toast.makeText(this, t("apps_none"), Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                startPhase("2", selected.toString(), optimize);
+            })
+            .setNegativeButton(t("cancel"), null)
+            .show();
+    }
+
     private void startPhase(String phase) {
+        startPhase(phase, "[]", true);
+    }
+
+    private void startPhase(String phase, String selected, boolean optimize) {
         if (busy) return;
         busy = true;
         setButtonsEnabled(false);
@@ -356,7 +398,7 @@ public class MainActivity extends Activity {
                 }
                 if (!Python.isStarted()) Python.start(new AndroidPlatform(getApplicationContext()));
                 Python.getInstance().getModule("android_bridge")
-                    .callAttr("run", this, phase, address, currentLang);
+                    .callAttr("run", this, phase, address, currentLang, selected, optimize);
             } catch (Exception e) {
                 appendLog("\nERROR: " + e.getMessage() + "\n");
             } finally {

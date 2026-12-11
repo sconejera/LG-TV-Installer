@@ -9,8 +9,8 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
 # Cargar catálogo de aplicaciones y cadenas de idioma desde el directorio del script
-$catalogo = Get-Content (Join-Path $PSScriptRoot 'aplicaciones.json') -Raw | ConvertFrom-Json
-$idiomas  = Get-Content (Join-Path $PSScriptRoot 'idiomas.json')      -Raw | ConvertFrom-Json
+$catalogo = Get-Content (Join-Path $PSScriptRoot 'aplicaciones.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$idiomas  = Get-Content (Join-Path $PSScriptRoot 'idiomas.json')      -Raw -Encoding UTF8 | ConvertFrom-Json
 $cache    = Join-Path $env:TEMP 'LG-TV-Installer'
 New-Item -ItemType Directory -Path $cache -Force | Out-Null
 
@@ -357,17 +357,63 @@ rm -f /tmp/oyg-install-app.sh /tmp/oyg-toolkit.tar.gz
     Ejecutar-TV ($shell.Replace('__FORCE__', $flag))
 }
 
+function Seleccionar-Apps {
+    $apps = @($catalogo.apps)
+    $descKey = "descripcion_$Lang"
+    $opciones = @($apps | ForEach-Object { "{0} — {1}" -f $_.nombre, $_.$descKey })
+    $opciones += (T 'oyg_descripcion')
+    $marcas = @(foreach ($opcion in $opciones) { $true })
+    while ($true) {
+        Write-Host (T 'apps_seleccion')
+        for ($i = 0; $i -lt $opciones.Count; $i++) {
+            $marca = if ($marcas[$i]) { 'x' } else { ' ' }
+            Write-Host ("  [{0}] {1}. {2}" -f $marca, ($i + 1), $opciones[$i])
+        }
+        $respuesta = (Read-Host (T 'apps_prompt')).Trim()
+        if (-not $respuesta) {
+            $elegidas = @(for ($i = 0; $i -lt $apps.Count; $i++) {
+                if ($marcas[$i]) { $apps[$i] }
+            })
+            return [pscustomobject]@{ Apps = $elegidas; Optimizar = $marcas[-1] }
+        }
+        $indices = @()
+        $valido = $true
+        foreach ($parte in ($respuesta -split '[,\s]+')) {
+            $numero = 0
+            if (-not [int]::TryParse($parte, [ref]$numero) -or $numero -lt 1 -or $numero -gt $opciones.Count) {
+                $valido = $false
+                break
+            }
+            $indices += ($numero - 1)
+        }
+        if (-not $valido) { Write-Host (T 'apps_numero_invalido'); continue }
+        foreach ($i in ($indices | Select-Object -Unique)) { $marcas[$i] = -not $marcas[$i] }
+    }
+}
+
 # ── Flujo principal ─────────────────────────────────────────────────────────
 
 try {
     if (-not (Get-Command ssh.exe -ErrorAction SilentlyContinue)) { throw (T 'ssh_no_encontrado') }
 
-    # Menú de fase: única entrada interactiva del script
+    # Menú de fase
     if (-not $Fase) {
         Write-Host (T 'fase1_titulo')
         Write-Host (T 'fase2_titulo')
         $Fase = Read-Host (T 'fase_prompt')
         if ($Fase -notin @('1', '2')) { throw (T 'fase_invalida') }
+    }
+
+    if ($Fase -eq '2') {
+        $seleccion = Seleccionar-Apps
+        $appsElegidas = @($seleccion.Apps)
+        $optimizar = $seleccion.Optimizar
+        if ($appsElegidas.Count -eq 0 -and -not $optimizar) {
+            Write-Host (T 'apps_ninguna')
+            exit 0
+        }
+        $ids = @($appsElegidas | ForEach-Object { $_.id })
+        $configurarLuma = ('com.ecklf.luma' -in $ids) -and ('org.webosbrew.homechooser' -in $ids)
     }
 
     # Selección de televisor por SSDP o IP manual
@@ -403,9 +449,9 @@ try {
         Ejecutar-TV $script:OtaCommand
         Write-Host (T 'apps_titulo')
         $descKey = "descripcion_$Lang"
-        foreach ($app in $catalogo.apps) { Write-Host ("  - {0}: {1}" -f $app.nombre, $app.$descKey) }
+        foreach ($app in $appsElegidas) { Write-Host ("  - {0}: {1}" -f $app.nombre, $app.$descKey) }
         $fallidos = @()
-        foreach ($app in $catalogo.apps) {
+        foreach ($app in $appsElegidas) {
             try { Instalar-IPK $app }
             catch [System.UnauthorizedAccessException] { throw }
             catch {
@@ -413,24 +459,32 @@ try {
                 Write-Host (T 'app_fallo' @{nombre = $app.nombre; error = $_.Exception.Message})
             }
         }
-        Instalar-OYG
+        if ($optimizar) { Instalar-OYG }
         if ($fallidos.Count -gt 0) { throw (T 'fase2_incompleta' @{total = "$($fallidos.Count)"}) }
         $antes = Estado-Arranque
         if ($null -eq $antes) { throw (T 'reinicio_no_verificado') }
-        Write-Host (T 'abrir_homechooser')
-        Ejecutar-TV 'luna-send -n 1 luna://com.webos.applicationManager/launch ''{"id":"org.webosbrew.homechooser"}'' </dev/null'
+        if ($configurarLuma) {
+            Write-Host (T 'abrir_homechooser')
+            Ejecutar-TV 'luna-send -n 1 luna://com.webos.applicationManager/launch ''{"id":"org.webosbrew.homechooser"}'' </dev/null'
+        }
         Esperar-Reinicio $antes
         Write-Host (T 'fase2_verificando')
-        Ejecutar-TV ($script:OtaVerify + "`n/var/lib/own-your-glass/oyg verify")
+        Ejecutar-TV $script:OtaVerify
         Write-Host (T 'ota_bloqueado')
-        foreach ($app in $catalogo.apps) {
+        if ($optimizar) {
+            Ejecutar-TV '/var/lib/own-your-glass/oyg verify'
+            Write-Host (T 'oyg_verificado')
+        }
+        foreach ($app in $appsElegidas) {
             Ejecutar-TV ("test -f /media/developer/apps/usr/palm/applications/{0}/appinfo.json" -f $app.id)
         }
-        try { Ejecutar-TV 'test "$(cat /var/lib/webosbrew/homechooser/home 2>/dev/null)" = com.ecklf.luma && test -e /var/lib/webosbrew/init.d/homechooser' }
-        catch [System.UnauthorizedAccessException] { throw }
-        catch { throw (T 'luma_no_detectado') }
-        Write-Host (T 'luma_verificado')
-        Write-Host (T 'fase2_completa')
+        if ($configurarLuma) {
+            try { Ejecutar-TV 'test "$(cat /var/lib/webosbrew/homechooser/home 2>/dev/null)" = com.ecklf.luma && test -e /var/lib/webosbrew/init.d/homechooser' }
+            catch [System.UnauthorizedAccessException] { throw }
+            catch { throw (T 'luma_no_detectado') }
+            Write-Host (T 'luma_verificado')
+        }
+        Write-Host (T 'fase2_completa' @{total = "$($appsElegidas.Count)"})
     }
     exit 0
 } catch {
