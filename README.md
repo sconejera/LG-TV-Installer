@@ -31,12 +31,12 @@ Si ya tienes root, Homebrew Channel y SSH activos, puedes ir directamente a la f
 
 | App | Descripción |
 | --- | --- |
-| Luma | Interfaz visual alternativa con temas oscuros |
+| Luma | Launcher alternativo personalizable |
+| Hearth | Launcher alternativo personalizable |
 | Home Chooser | Elige qué launcher se abre con el botón Home |
 | YouTube Cobalt AdFree | YouTube sin anuncios con motor Cobalt |
 | Xuper | Reproductor multimedia con soporte amplio de formatos |
 | StremCompat | Stremio para webOS: películas y series por streaming |
-| Hearth | Launcher personalizado para tu TV |
 | Chromium | Navegador web Chromium |
 | YTNative | YouTube nativo de alto rendimiento |
 
@@ -132,9 +132,9 @@ ManifestBro utiliza el puerto TCP 50000 del equipo que ejecuta la fase 1. Si hay
 sudo ufw allow from 192.168.1.50 to any port 50000 proto tcp
 ```
 
-### Android — APK independiente (v1.3)
+### Android — APK independiente (v1.3.1)
 
-La aplicación Android v1.3 incorpora el motor Python original, cliente SSH, nueva interfaz gráfica y selector de idioma. No requiere Termux ni root en el teléfono. Compatible con Android 7.0+ (ARM de 32/64 bits y x86_64).
+La aplicación Android v1.3.1 incorpora el motor Python original, cliente SSH, nueva interfaz gráfica y selector de idioma. No requiere Termux ni root en el teléfono. Compatible con Android 7.0+ (ARM de 32/64 bits y x86_64).
 
 La APK se publica automáticamente en [Releases](https://github.com/sconejera/LG-TV-Installer/releases) cuando la compilación y la verificación de firma terminan correctamente. Descarga `LG-TV-Installer.apk` desde **Assets** del release. También se conserva el artefacto **LG-TV-Installer-APK** en [GitHub Actions](https://github.com/sconejera/LG-TV-Installer/actions/workflows/android-apk.yml). Cada versión se publica una sola vez.
 
@@ -199,7 +199,7 @@ No se instala Homebrew por separado. Si ya lo tienes instalado y SSH activo, no 
 La fase 2 muestra las ocho aplicaciones con una explicación y permite elegir cuáles instalar. Own Your Glass (reduce publicidad, rastreo y procesos innecesarios del sistema) es una opción de optimización independiente. Todo está marcado inicialmente; desmarca lo que no quieras y pulsa Instalar (Enter en consola).
 
 1. Ejecuta la fase 2 y selecciona las aplicaciones y la optimización. El instalador comprueba root, SSH y Homebrew.
-2. Habilita la marca de bloqueo OTA e instala los IPK originales de las aplicaciones seleccionadas entre: Luma, Home Chooser, YouTube Cobalt AdFree, Xuper, StremCompat, Hearth, Chromium y YTNative.
+2. Habilita la marca de bloqueo OTA e instala los IPK originales de las aplicaciones seleccionadas entre: Luma, Hearth, Home Chooser, YouTube Cobalt AdFree, Xuper, StremCompat, Chromium y YTNative.
 3. Si seleccionaste Own Your Glass, lo instala y aplica su perfil CLI: SAFE por defecto, STRICT de red y Debloat por defecto.
 4. Si seleccionaste Luma y Home Chooser, se abre Home Chooser: selecciona **Luma** con el control remoto.
 5. Reinicia desde Homebrew. El instalador detecta el reinicio automáticamente y verifica SSH, bloqueo OTA y los paquetes seleccionados, además de Own Your Glass y Luma si corresponde.
@@ -243,11 +243,11 @@ Si descargaste el ZIP, vuelve a descargarlo desde GitHub.
 
 - [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel)
 - [Luma](https://github.com/ecklf/lg-luma)
+- [Hearth](https://github.com/rudra-avatar/Hearth)
 - [Home Chooser](https://github.com/webosbrew/home-chooser)
 - [YouTube Cobalt AdFree](https://github.com/RF1705/youtube-webos-cobalt-adfree)
 - [Xuper](https://github.com/cristianco7/XUPER-HYDRA-PORT-WEBOS)
 - [StremCompat](https://github.com/StremCompat/webos)
-- [Hearth](https://github.com/rudra-avatar/Hearth)
 - [WebOS-Chromium](https://github.com/sarahahzub/WebOS-Chromium)
 - [YTNative](https://github.com/danzig666/ytnative)
 - [Own Your Glass](https://github.com/JulioFerrero/own-your-glass)
@@ -273,12 +273,12 @@ If you already have root, Homebrew Channel and SSH active, you can skip to phase
 
 | App | Description |
 | --- | --- |
-| Luma | Alternative visual interface with dark themes |
+| Luma | Customizable alternative launcher |
+| Hearth | Customizable alternative launcher |
 | Home Chooser | Choose which launcher opens with the Home button |
 | YouTube Cobalt AdFree | Ad-free YouTube powered by Cobalt engine |
 | Xuper | Media player with wide format support |
 | StremCompat | Stremio for webOS: movies and series via streaming |
-| Hearth | Custom launcher for your TV |
 | Chromium | Chromium web browser |
 | YTNative | High-performance native YouTube |
 
@@ -374,9 +374,9 @@ ManifestBro uses TCP port 50000 on the machine running phase 1. If a firewall is
 sudo ufw allow from 192.168.1.50 to any port 50000 proto tcp
 ```
 
-### Android — Standalone APK (v1.3)
+### Android — Standalone APK (v1.3.1)
 
-The Android v1.3 app includes the original Python engine, SSH client, new UI and language selector. No Termux or phone root required. Compatible with Android 7.0+ (32/64-bit ARM and x86_64).
+The Android v1.3.1 app includes the original Python engine, SSH client, new UI and language selector. No Termux or phone root required. Compatible with Android 7.0+ (32/64-bit ARM and x86_64).
 
 The APK is published automatically to [Releases](https://github.com/sconejera/LG-TV-Installer/releases) when the build and signature verification complete successfully. Download `LG-TV-Installer.apk` from the release **Assets**. The **LG-TV-Installer-APK** artifact is also available in [GitHub Actions](https://github.com/sconejera/LG-TV-Installer/actions/workflows/android-apk.yml). Each version is published once.
 
@@ -441,7 +441,7 @@ Homebrew is not installed separately. If you already have it installed and SSH a
 Phase 2 displays all eight apps with descriptions and lets you choose which to install. Own Your Glass (reduces system ads, tracking and unnecessary processes) is a separate optimization option. Everything is checked initially; uncheck what you don't want and press Install (Enter in the console).
 
 1. Run phase 2 and select the apps and optimization. The installer checks root, SSH and Homebrew.
-2. Enables the OTA block flag and installs the original IPKs for the selected apps from: Luma, Home Chooser, YouTube Cobalt AdFree, Xuper, StremCompat, Hearth, Chromium and YTNative.
+2. Enables the OTA block flag and installs the original IPKs for the selected apps from: Luma, Hearth, Home Chooser, YouTube Cobalt AdFree, Xuper, StremCompat, Chromium and YTNative.
 3. If selected, installs Own Your Glass and applies its CLI profile: SAFE default, STRICT network and Debloat default.
 4. If you selected both Luma and Home Chooser, Home Chooser opens: select **Luma** with the remote.
 5. Restart from Homebrew. The installer detects the restart automatically and verifies SSH, OTA blocking and the selected packages, plus Own Your Glass and Luma where applicable.
@@ -485,11 +485,11 @@ If you downloaded the ZIP, download it again from GitHub.
 
 - [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel)
 - [Luma](https://github.com/ecklf/lg-luma)
+- [Hearth](https://github.com/rudra-avatar/Hearth)
 - [Home Chooser](https://github.com/webosbrew/home-chooser)
 - [YouTube Cobalt AdFree](https://github.com/RF1705/youtube-webos-cobalt-adfree)
 - [Xuper](https://github.com/cristianco7/XUPER-HYDRA-PORT-WEBOS)
 - [StremCompat](https://github.com/StremCompat/webos)
-- [Hearth](https://github.com/rudra-avatar/Hearth)
 - [WebOS-Chromium](https://github.com/sarahahzub/WebOS-Chromium)
 - [YTNative](https://github.com/danzig666/ytnative)
 - [Own Your Glass](https://github.com/JulioFerrero/own-your-glass)

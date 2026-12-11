@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""LG-TV-Installer v1.3: instalador automatizado para televisores LG webOS."""
+"""LG-TV-Installer v1.3.1: instalador automatizado para televisores LG webOS."""
 import argparse
 import atexit
 import getpass
@@ -453,7 +453,7 @@ def main():
     """Punto de entrada principal del instalador."""
     global LANG
 
-    parser = argparse.ArgumentParser(description="LG-TV-Installer v1.3")
+    parser = argparse.ArgumentParser(description="LG-TV-Installer v1.3.1")
     parser.add_argument(
         "--fase", choices=("1", "2"),
         help="1: Root y Homebrew; 2: aplicaciones y optimización",

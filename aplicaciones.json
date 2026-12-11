@@ -4,8 +4,15 @@
       "nombre": "Luma",
       "repo": "ecklf/lg-luma",
       "id": "com.ecklf.luma",
-      "descripcion_es": "Cambia la pantalla de inicio del televisor por una interfaz alternativa.",
-      "descripcion_en": "Replace the TV home screen with an alternative interface."
+      "descripcion_es": "Launcher alternativo personalizable",
+      "descripcion_en": "Customizable alternative launcher"
+    },
+    {
+      "nombre": "Hearth",
+      "repo": "rudra-avatar/Hearth",
+      "id": "tld.my.customlauncher",
+      "descripcion_es": "Launcher alternativo personalizable",
+      "descripcion_en": "Customizable alternative launcher"
     },
     {
       "nombre": "Home Chooser",
@@ -36,13 +43,6 @@
       "ipk_filter": "1080p",
       "descripcion_es": "Organiza y reproduce películas y series mediante Stremio para webOS.",
       "descripcion_en": "Organize and play movies and series with Stremio for webOS."
-    },
-    {
-      "nombre": "Hearth",
-      "repo": "rudra-avatar/Hearth",
-      "id": "tld.my.customlauncher",
-      "descripcion_es": "Otra pantalla de inicio personalizada para tu televisor.",
-      "descripcion_en": "Another customizable home screen for your TV."
     },
     {
       "nombre": "Chromium",

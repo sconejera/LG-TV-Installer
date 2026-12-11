@@ -44,8 +44,11 @@ public class MainActivity extends Activity {
     private static final HashMap<String, HashMap<String, String>> S = new HashMap<>();
     private static final String[][] APPS = {
         {"Luma",
-         "Cambia la pantalla de inicio del televisor por una interfaz alternativa.",
-         "Replace the TV home screen with an alternative interface."},
+         "Launcher alternativo personalizable",
+         "Customizable alternative launcher"},
+        {"Hearth",
+         "Launcher alternativo personalizable",
+         "Customizable alternative launcher"},
         {"Home Chooser",
          "Permite elegir qué pantalla de inicio se abre con el botón Home.",
          "Choose which home screen opens with the Home button."},
@@ -58,9 +61,6 @@ public class MainActivity extends Activity {
         {"StremCompat",
          "Organiza y reproduce películas y series mediante Stremio para webOS.",
          "Organize and play movies and series with Stremio for webOS."},
-        {"Hearth",
-         "Otra pantalla de inicio personalizada para tu televisor.",
-         "Another customizable home screen for your TV."},
         {"Chromium",
          "Navega por sitios web desde el televisor.",
          "Browse websites on your TV."},
