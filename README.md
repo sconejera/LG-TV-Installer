@@ -184,14 +184,14 @@ Mantén Termux abierto durante la ejecución. No hace falta Developer Mode en el
 ### Fase 1: root y Homebrew Channel
 
 > [!IMPORTANT]
-> **Activar SSH es obligatorio.** Una vez instalado Homebrew Channel durante el paso 1, ábrelo en el televisor, entra en **Settings (Ajustes)** y activa la opción **SSH**. Reinicia el televisor desde Homebrew Channel cuando el instalador lo indique. Deja SSH activado antes de iniciar la fase 2: sin SSH, el instalador no podrá conectarse al televisor ni instalar las aplicaciones.
+> **Homebrew Channel instalado = root inicial obtenido mediante el paso 1.** Si Homebrew Channel aparece tras instalarlo con LG-TV-Installer, el proceso ha obtenido acceso root inicial. Para mantener el root de forma persistente, abre Homebrew Channel en el televisor, entra en **Settings (Ajustes)** y activa **SSH Server** y **Block system updates**. Comprueba que **Root status** indique `ok`. Reinicia desde Homebrew Channel cuando el instalador lo indique y espera a que verifique el root y la conexión SSH después del reinicio. Deja SSH activado antes de iniciar la fase 2.
 
 La fase 1 utiliza una cascada automática de dos métodos. Acepta el emparejamiento cuando aparezca, activa SSH y reinicia el TV cuando el instalador lo indique.
 
 1. Ejecuta la fase 1 desde el sistema que prefieras.
 2. Selecciona el televisor detectado o escribe su IP.
 3. ManifestBro obtiene root e instala Homebrew Channel simultáneamente. Acepta el emparejamiento que aparece en pantalla. Si ManifestBro falla, el instalador intenta SlopBro automáticamente.
-4. Abre Homebrew Channel en el televisor. En Settings activa SSH y Block system updates.
+4. Abre Homebrew Channel en el televisor. En Settings activa SSH Server y Block system updates. Comprueba que Root status indique `ok`.
 5. Reinicia desde Homebrew Channel. El instalador detecta el reinicio y reconecta SSH automáticamente.
 6. El instalador verifica un nuevo arranque, UID 0, Homebrew Channel, la marca OTA y la redirección de servidores de actualización.
 
@@ -429,14 +429,14 @@ Keep Termux open during execution. No Developer Mode needed on the TV.
 ### Phase 1: root and Homebrew Channel
 
 > [!IMPORTANT]
-> **Enabling SSH is required.** Once Homebrew Channel has been installed during step 1, open it on your TV, go to **Settings**, and enable **SSH**. Restart the TV from Homebrew Channel when prompted by the installer. Leave SSH enabled before starting phase 2: without SSH, the installer cannot connect to the TV or install the applications.
+> **Homebrew Channel installed = initial root obtained through step 1.** If Homebrew Channel appears after installation with LG-TV-Installer, the process has obtained initial root access. To retain persistent root, open Homebrew Channel on your TV, go to **Settings**, and enable **SSH Server** and **Block system updates**. Check that **Root status** displays `ok`. Restart from Homebrew Channel when prompted and wait for the installer to verify root and SSH connectivity after reboot. Leave SSH enabled before starting phase 2.
 
 Phase 1 uses an automatic two-method cascade. Accept TV pairing when prompted, enable SSH and restart when instructed.
 
 1. Run phase 1 from your preferred system.
 2. Select the detected TV or enter its IP.
 3. ManifestBro obtains root and installs Homebrew Channel simultaneously. Accept the pairing prompt on screen. If ManifestBro fails, the installer tries SlopBro automatically.
-4. Open Homebrew Channel on the TV. In Settings enable SSH and Block system updates.
+4. Open Homebrew Channel on the TV. In Settings enable SSH Server and Block system updates. Check that Root status displays `ok`.
 5. Restart from Homebrew Channel. The installer detects the restart and reconnects SSH automatically.
 6. The installer verifies a new boot, UID 0, Homebrew Channel, the OTA flag and update-server redirection.
 
