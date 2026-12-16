@@ -183,6 +183,9 @@ Mantén Termux abierto durante la ejecución. No hace falta Developer Mode en el
 
 ### Fase 1: root y Homebrew Channel
 
+> [!IMPORTANT]
+> **Activar SSH es obligatorio.** Una vez instalado Homebrew Channel durante el paso 1, ábrelo en el televisor, entra en **Settings (Ajustes)** y activa la opción **SSH**. Reinicia el televisor desde Homebrew Channel cuando el instalador lo indique. Deja SSH activado antes de iniciar la fase 2: sin SSH, el instalador no podrá conectarse al televisor ni instalar las aplicaciones.
+
 La fase 1 utiliza una cascada automática de dos métodos. Acepta el emparejamiento cuando aparezca, activa SSH y reinicia el TV cuando el instalador lo indique.
 
 1. Ejecuta la fase 1 desde el sistema que prefieras.
@@ -424,6 +427,9 @@ python3 instalador.py --fase 2 --ip 192.168.1.50
 Keep Termux open during execution. No Developer Mode needed on the TV.
 
 ### Phase 1: root and Homebrew Channel
+
+> [!IMPORTANT]
+> **Enabling SSH is required.** Once Homebrew Channel has been installed during step 1, open it on your TV, go to **Settings**, and enable **SSH**. Restart the TV from Homebrew Channel when prompted by the installer. Leave SSH enabled before starting phase 2: without SSH, the installer cannot connect to the TV or install the applications.
 
 Phase 1 uses an automatic two-method cascade. Accept TV pairing when prompted, enable SSH and restart when instructed.
 
